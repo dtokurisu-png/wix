@@ -18,6 +18,10 @@ jobs:
           distribution: temurin
           java-version: '17'
       - uses: android-actions/setup-android@v3
+      - name: Verify Númina hosting
+        run: |
+          curl -fsSIL --max-time 20 https://nomina-23755.web.app/portal.html
+          curl -fsSIL --max-time 20 https://nomina-23755.web.app/panel-privado-8f27c4.html
       - name: Install Android SDK
         run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
       - uses: gradle/actions/setup-gradle@v4
@@ -26,6 +30,8 @@ jobs:
       - name: Build debug APK
         working-directory: numina-android
         run: gradle --no-daemon :app:assembleDebug
+      - name: Verify APK signature
+        run: $ANDROID_HOME/build-tools/35.0.0/apksigner verify --verbose --print-certs numina-android/app/build/outputs/apk/debug/app-debug.apk
       - uses: actions/upload-artifact@v4
         with:
           name: Numina-Android-v3.6.1
