@@ -1,0 +1,32 @@
+name: Export Android Toolchain
+
+on:
+  pull_request:
+    branches: [ main ]
+    paths:
+      - '.github/workflows/export-android-toolchain.yml'
+  workflow_dispatch:
+
+jobs:
+  export:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@v3
+      - name: Install SDK pieces
+        run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
+      - name: Pack toolchain
+        run: |
+          mkdir -p android-toolchain/build-tools android-toolchain/platforms/android-35
+          cp -a "$ANDROID_HOME/build-tools/35.0.0" android-toolchain/build-tools/
+          cp "$ANDROID_HOME/platforms/android-35/android.jar" android-toolchain/platforms/android-35/
+          cp "$ANDROID_HOME/platforms/android-35/framework.aidl" android-toolchain/platforms/android-35/ 2>/dev/null || true
+      - uses: actions/upload-artifact@v4
+        with:
+          name: android-toolchain-api35
+          path: android-toolchain
+          if-no-files-found: error
